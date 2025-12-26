@@ -1,110 +1,93 @@
-# Senior-AI-Engineer
-Agentic AI app review trend analysis
+Senior-AI-Engineer
+
+✨ AI-Powered Review Trend Discovery
+
 Overview
 
-This project implements an Agentic AI system to analyze Google Play Store app reviews over time and generate a trend analysis report highlighting key issues, feature requests, and user feedback.
+This project delivers an agent-driven AI pipeline that analyzes Google Play Store reviews across multiple days and reveals recurring themes, complaints, and requests. Instead of treating every review as unique text, the system identifies semantically equivalent feedback and merges it into consistent topics. The result is a clean, time-based trend report that product teams can act on.
 
-The system processes daily batches of reviews starting from June 1, 2024, consolidates semantically similar feedback into unified topics, and tracks how frequently each topic appears over a rolling time window. This enables product teams to identify emerging issues and trends effectively.
+Why This Matters
 
-Problem Statement
+User feedback is messy:
 
-User reviews often contain:
+🚚 Different phrases for the same complaint
 
-Noisy language
+🗣 Informal language
 
-Synonyms and paraphrased complaints
+🔁 Repeated ideas in new wording
 
-Repeated feedback expressed differently
-
-Example:
+For example:
 
 “Delivery guy was rude”
-
 “Delivery partner behaved badly”
-
 “Delivery person was impolite”
 
-These must be treated as one single topic to avoid fragmented trend analysis.
+All of these should belong to one topic.
+Traditional topic models (like LDA) miss these relationships.
+This system instead uses semantic embeddings + agent logic to group related ideas reliably.
 
-Traditional topic modeling approaches (LDA, TopicBERT) struggle with this requirement due to low semantic recall. Therefore, this solution uses an Agentic AI approach combined with semantic embeddings.
+Core Capabilities
 
-Key Features
+📆 Processes reviews per day
 
-📅 Daily batch processing of app reviews
+🧩 Extracts and normalizes review meaning
 
-🧠 Agentic AI architecture for review understanding
+🧠 Merges similar topics via embeddings
 
-🔗 Semantic topic consolidation using embeddings
+📊 Builds a Topics × Dates trend matrix
 
-📈 Trend analysis table (Topics × Dates)
+🔌 Works both offline and LLM-assisted
 
-🧩 Extensible design (LLM-based or offline processing)
+💸 Offline mode avoids API cost
 
-💰 Zero-cost offline mode (no API dependency required)
+How It Works
+Daily Reviews
+   ↓
+Understanding Agent
+   ↓
+Topic Similarity + Merge
+   ↓
+Topic Memory
+   ↓
+Trend Builder
+   ↓
+CSV Report
 
-System Architecture
-Daily Reviews (JSON)
-        │
-        ▼
-Review Understanding Agent
-        │
-        ▼
-Topic Deduplication Agent
-(Embedding Similarity)
-        │
-        ▼
-Topic Memory Store
-        │
-        ▼
-Trend Aggregation Engine
-        │
-        ▼
-Trend Report (CSV)
+Agent Roles
+🧠 Review Interpreter
 
-Agentic AI Design
-
-The system is composed of multiple cooperating agents:
-
-1. Review Understanding Agent
-
-Extracts the core issue or request from each review
-
-Produces a normalized topic phrase (3–6 words)
-
+Summarizes each review into a short topic phrase
 Example:
 
-Input:  "Delivery person behaved badly"
-Output: "delivery partner rude"
+Input → “Delivery partner behaved badly”
+Output → “rude delivery partner”
 
+Works in:
 
-This agent can be implemented using:
+offline mode (rules)
 
-Rule-based logic (offline mode)
+online mode (LLM)
 
-LLM-based extraction (online mode)
+🔗 Topic Merger
 
-2. Topic Deduplication Agent
+Converts text to embeddings
 
-Converts topic phrases into sentence embeddings
+Compares similarity
 
-Uses cosine similarity to merge semantically similar topics
+Threshold ≈ 0.85 cosine similarity
 
-Prevents duplicate categories from being created
+Close = same topic
+Far = new topic
 
-Similarity threshold:
+📈 Trend Engine
 
-cosine_similarity ≥ 0.85 → same topic
+Counts topic frequency per day
+Fills missing cells with zero
 
-3. Trend Aggregation Agent
+Input Example
 
-Aggregates topic counts per day
-
-Produces a tabular trend report
-
-Missing topic–date combinations are filled with 0
-
-Input Format
 data/reviews.json
+
 {
   "2024-06-01": [
     "Delivery was late and food was cold",
@@ -117,103 +100,37 @@ data/reviews.json
   ]
 }
 
+Output Example
 
-Each key represents a daily batch of reviews.
-
-Output Format
 output/trend_report.csv
-Topic	2024-06-01	2024-06-02	2024-06-03
-delivery issue	1	0	0
-delivery partner rude	1	1	1
-food stale	0	1	0
-maps not working properly	0	1	0
 
-This table shows topic frequency trends over time.
-
+Topic	2024-06-01	2024-06-02
+delivery issue	1	0
+delivery partner rude	1	1
+food stale	0	1
 Tech Stack
 
-Language: Python 3.10+
+⚙ Python 3.10+
+📦 pandas
+🧬 sentence-transformers
+📊 scikit-learn
+☁ Optional: OpenAI API
 
-Libraries:
-
-pandas – data processing & reporting
-
-sentence-transformers – semantic embeddings
-
-scikit-learn – cosine similarity
-
-Optional: OpenAI API (LLM-based extraction)
-
-Installation & Setup
-1. Clone Repository
+Installation
 git clone <repository-url>
 cd Senior-AI-Engineer
 
-2. Create Virtual Environment
-python -m venv venv
-venv\Scripts\activate   # Windows
+python3 -m venv venv
+source venv/bin/activate
 
-3. Install Dependencies
 pip install -r requirements.txt
 
-Running the Project
-python src/main.py
+Run The System
+python3 src/main.py
 
-Output:
 
-Console prints the trend table
+Results:
 
-CSV saved to:
+📄 CSV written to output/trend_report.csv
 
-output/trend_report.csv
-
-Offline vs Online Mode
-Offline Mode (Default)
-
-Uses rule-based extraction
-
-Zero cost
-
-No API keys required
-
-Deterministic and stable
-
-Online Mode (Optional)
-
-Uses LLM for review understanding
-
-Higher linguistic flexibility
-
-Used only as a fallback when needed
-
-This hybrid design minimizes cost while maintaining high accuracy.
-
-Evaluation Alignment
-
-This solution satisfies all evaluation criteria:
-
-✅ High Recall Topic Extraction
-
-✅ Agentic AI Approach
-
-✅ Semantic Deduplication
-
-✅ Clear Trend Reporting
-
-✅ Production-safe Design
-
-Limitations & Future Improvements
-
-Rolling T-30 window can be added
-
-Confidence scores per topic
-
-Auto-discovery of new topics
-
-Dashboard visualization
-
-Streaming review ingestion
-
-Conclusion
-
-This project demonstrates a scalable, production-ready AI system for extracting actionable insights from noisy app review data. By combining agentic reasoning with semantic similarity, it ensures accurate trend detection and high business relevance.
+📺 Trend table shown in console
